@@ -37,13 +37,15 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## API: public-navbar
 
-This repository exposes an internal management API at `/api/public-navbar` used to manage the site's navigation items. The route supports GET, POST, PATCH and DELETE. The route expects an Authorization header and will only respond when the header matches the server environment variable `CLERK_SECRET_KEY` (the code currently checks `Authorization: Bearer ${process.env.CLERK_SECRET_KEY}`).
+This repository exposes a read-only public navbar API at `/api/public-navbar` for other subdomains/repos to consume server-to-server. The route expects an Authorization header and will only respond when the header matches the server environment variable `CLERK_SECRET_KEY`.
+
+Contract docs: [docs/public-navbar-api.md](docs/public-navbar-api.md)
 
 Summary
 
-- Endpoint: `/api/public-navbar`
+- Endpoint: `GET /api/public-navbar`
 - Authentication: Header `Authorization: Bearer <SECRET>` (must equal server env `CLERK_SECRET_KEY`)
-- Responses: JSON. Successful GET and PATCH (reorder) return `{ items, tree }` where `items` is a flat list and `tree` is a nested tree.
+- Response: JSON `{ items, tree }`, where `items` is a flat list and `tree` is a nested tree.
 
 Example: Server-side (Node / server-to-server) GET
 
@@ -61,7 +63,7 @@ console.log(data);
 Notes & Security
 
 - The route implements a simple header check against `process.env.CLERK_SECRET_KEY`. Do not expose that secret to client-side/browser code. Prefer server-to-server calls (store the secret in environment variables on the server). If you must call from front-end code, create a server-side proxy endpoint that performs the call and hides the secret.
-- The response includes both a flat `items` list and a nested `tree`. Use whichever shape you need. The server also tries to keep `order` values compact after updates/deletes.
+- The response includes both a flat `items` list and a nested `tree`. Use whichever shape you need.
 
 Local testing
 
